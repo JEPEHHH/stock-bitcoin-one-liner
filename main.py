@@ -11,11 +11,26 @@ Aturan: 1-180 karakter, UTF-8, bukan whitespace saja.
 
 import os
 
-def main():
-    entry = "AI stocks will outperform Bitcoin over the next 12 months: earnings growth and institutional adoption create a fundamental tailwind that pure speculation cannot match."
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w") as f:
-        f.write(entry)
+OUTPUT_DIR = "/output"
+OUTPUT_FILE = os.path.join(OUTPUT_DIR, "entry.txt")
+
+ENTRY_TEXT = (
+    "AI stocks will outperform Bitcoin over the next 12 months: "
+    "earnings growth and institutional adoption create a fundamental tailwind "
+    "that pure speculation cannot match."
+)
+
+
+def write_entry(text: str, path: str) -> None:
+    """Tulis teks ke file yang ditentukan."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def main() -> None:
+    write_entry(ENTRY_TEXT, OUTPUT_FILE)
+
 
 if __name__ == "__main__":
     main()
