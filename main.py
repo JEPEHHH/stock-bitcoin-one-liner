@@ -7,7 +7,30 @@ Entry: "AI stocks will outperform Bitcoin over the next 12 months: earnings grow
 Aturan: 1-180 karakter, UTF-8, bukan whitespace saja.
 """
 import argparse
+import logging
 import os
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+log = logging.getLogger(__name__)
+
+OUTPUT_FILE = "/output/entry.txt"
+
+ENTRY_TEXT = "AI stocks beat Bitcoin in 12 months: earnings growth wins."
+
+
+def validate_entry(text: str) -> bool:
+    """Validasi entry: 1-180 karakter, bukan whitespace saja."""
+    if not text or not text.strip():
+        log.error("Entry kosong atau hanya whitespace")
+        return False
+    if len(text) < 1 or len(text) > 180:
+        log.error("Panjang entry di luar batas 1-180 karakter (saat ini %d)", len(text))
+        return False
+    return True
 
 
 def parse_args() -> argparse.Namespace:
@@ -30,9 +53,13 @@ def parse_args() -> argparse.Namespace:
 
 def main():
     args = parse_args()
+    if not validate_entry(args.entry):
+        log.error("Gagal: entry tidak valid")
+        raise SystemExit(1)
     os.makedirs("/output", exist_ok=True)
     with open(args.output, "w") as f:
         f.write(args.entry)
+    log.info("Entry berhasil ditulis ke %s (%d karakter)", args.output, len(args.entry))
 
 
 if __name__ == "__main__":
