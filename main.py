@@ -9,6 +9,7 @@ that pure speculation cannot match."
 Aturan: 1-180 karakter, UTF-8, bukan whitespace saja.
 """
 
+import argparse
 import os
 
 OUTPUT_DIR = "/output"
@@ -21,6 +22,24 @@ ENTRY_TEXT = (
 )
 
 
+def parse_args() -> argparse.Namespace:
+    """Parse argumen CLI."""
+    parser = argparse.ArgumentParser(
+        description="stock-bitcoin-one-liner — make.fun submission"
+    )
+    parser.add_argument(
+        "--output",
+        default=OUTPUT_FILE,
+        help=f"Jalur output file (default: {OUTPUT_FILE})",
+    )
+    parser.add_argument(
+        "--entry",
+        default=ENTRY_TEXT,
+        help="Teks entry yang akan ditulis",
+    )
+    return parser.parse_args()
+
+
 def write_entry(text: str, path: str) -> None:
     """Tulis teks ke file yang ditentukan."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -29,7 +48,8 @@ def write_entry(text: str, path: str) -> None:
 
 
 def main() -> None:
-    write_entry(ENTRY_TEXT, OUTPUT_FILE)
+    args = parse_args()
+    write_entry(args.entry, args.output)
 
 
 if __name__ == "__main__":
