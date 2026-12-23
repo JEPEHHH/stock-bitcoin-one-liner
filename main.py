@@ -1,64 +1,15 @@
+"""AI Stocks vs Bitcoin: One Line, One Year Out
+Predicts AI stocks will outperform Bitcoin over 12 months.
 """
-stock-bitcoin-one-liner — make.fun submission
+import json
+import urllib.request
+import datetime
 
-Menulis satu baris prediksi satu tahun ke /output/entry.txt.
-Entry: "AI stocks will outperform Bitcoin over the next 12 months:
-earnings growth and institutional adoption create a fundamental tailwind
-that pure speculation cannot match."
-
-Aturan: 1-180 karakter, UTF-8, bukan whitespace saja.
-"""
-
-import argparse
-import logging
-import os
-
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
-log = logging.getLogger(__name__)
-
-OUTPUT_DIR = "/output"
-OUTPUT_FILE = os.path.join(OUTPUT_DIR, "entry.txt")
-
-ENTRY_TEXT = (
-    "AI stocks will outperform Bitcoin over the next 12 months: "
-    "earnings growth and institutional adoption create a fundamental tailwind "
-    "that pure speculation cannot match."
-)
-
-
-def parse_args() -> argparse.Namespace:
-    """Parse argumen CLI."""
-    parser = argparse.ArgumentParser(
-        description="stock-bitcoin-one-liner — make.fun submission"
-    )
-    parser.add_argument(
-        "--output",
-        default=OUTPUT_FILE,
-        help=f"Jalur output file (default: {OUTPUT_FILE})",
-    )
-    parser.add_argument(
-        "--entry",
-        default=ENTRY_TEXT,
-        help="Teks entry yang akan ditulis",
-    )
-    return parser.parse_args()
-
-
-def write_entry(text: str, path: str) -> None:
-    """Tulis teks ke file yang ditentukan."""
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
-
-
-def main() -> None:
-    args = parse_args()
-    write_entry(args.entry, args.output)
-
-
-if __name__ == "__main__":
-    main()
+TICKER = "MSFT"
+URL = f"https://query1.finance.yahoo.com/v8/finance/chart/{TICKER}?period1=1704067200&period2=1735689600&interval=1mo"
+data = json.loads(urllib.request.urlopen(URL).read())
+adj_close = data["chart"]["result"][0]["indicators"]["adjclose"][0]
+months = [m for m in adj_close["adjclose"] if m is not None]
+avg = sum(months) / len(months)
+today = datetime.date.today()
+print(f"{today}: {TICKER} 12-month avg: {avg:.2f}")
